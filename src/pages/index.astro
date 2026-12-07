@@ -11,7 +11,7 @@ import { getCommuneStatus } from "../data/availability";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { resolveCommuneRequest } from "../lib/commune/commune-request";
 import { findCommune } from "../lib/commune/communes-data";
-import { communePath } from "../lib/seo";
+import { communeLabel, communePageMeta, communePath } from "../lib/seo";
 
 const request = resolveCommuneRequest(Astro.url.searchParams.get("commune"), {
   find: findCommune,
@@ -30,12 +30,19 @@ const commune =
     ? request.commune
     : undefined;
 
-const description =
-  "ChatVote est une initiative associative open source et souveraine pour s'informer sur ce qui est décidé par vos élus locaux.";
-const title =
+// Pages indexées (commune ouverte) : titre et description propres à la commune.
+// Les autres sont en noindex : texte générique.
+const { title, description } =
   request.kind === "available"
-    ? "ChatVote - Comprenez ce que votre mairie décide"
-    : "ChatVote - Commune non disponible";
+    ? communePageMeta(request.commune)
+    : {
+        title:
+          request.kind === "unavailable"
+            ? `${communeLabel(request.commune)} - ChatVote`
+            : "Commune introuvable - ChatVote",
+        description:
+          "ChatVote est une initiative associative open source et souveraine pour s'informer sur ce qui est décidé par vos élus locaux.",
+      };
 ---
 
 <BaseLayout
