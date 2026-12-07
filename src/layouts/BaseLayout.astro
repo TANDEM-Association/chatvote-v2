@@ -4,6 +4,7 @@ import CommunePopover from "../components/CommunePopover.astro";
 import CommuneTrigger from "../components/CommuneTrigger.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
+import { canonicalPath } from "../lib/seo";
 import "../styles/fonts.css";
 import "../styles/tokens.css";
 import "../styles/base.css";
@@ -15,15 +16,25 @@ interface Props {
   noindex?: boolean;
   /** Commune affichée (sélecteur) ; absente si elle est introuvable. */
   commune?: { code: string; name: string } | undefined;
+  /**
+   * Chemin canonique (avec `?commune=` si besoin, voir communePath). Par défaut :
+   * le chemin de la page, sans paramètre ni barre oblique finale.
+   */
+  canonical?: string | undefined;
 }
 
-const { title, description, noindex = false, commune } = Astro.props;
+const { title, description, noindex = false, commune, canonical } = Astro.props;
+
+// URL canonique : toujours sur le domaine de production (`site`), même en staging,
+// et sans les paramètres de suivi (mtm_*, utm_*…) qui créeraient des doublons.
+const canonicalUrl = new URL(
+  canonical ?? canonicalPath(Astro.url.pathname),
+  Astro.site ?? Astro.url,
+);
 
 // Aperçus de partage (WhatsApp, réseaux sociaux) : URL absolues obligatoires.
-// Pages à la demande : origine de la requête (correcte aussi sur les previews) ;
-// pages prérendues : `site` (astro.config.mjs).
+// Pages à la demande : origine de la requête ; pages prérendues : `site`.
 const origin = Astro.isPrerendered ? (Astro.site ?? Astro.url) : Astro.url;
-const pageUrl = new URL(Astro.url.pathname + Astro.url.search, origin);
 const ogImage = new URL("/og-image.png", origin);
 ---
 
@@ -33,11 +44,17 @@ const ogImage = new URL("/og-image.png", origin);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <link rel="canonical" href={canonicalUrl.href} />
+      )
+    }
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={pageUrl.href} />
+    <meta property="og:url" content={canonicalUrl.href} />
     <meta property="og:site_name" content="ChatVote" />
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:image" content={ogImage.href} />
