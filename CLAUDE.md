@@ -149,6 +149,15 @@ Synthèses des procès-verbaux de conseils municipaux, produites hors du site pa
 - **Liens sortants vers tndm.fr** : `src/lib/campaign.ts` ajoute `mtm_campaign=chatvote`, `mtm_source=app.chatvote.org`, `mtm_medium=referral` et `mtm_content=<emplacement>` (header-logo, header-soutenir, bandeau-soutenir, bandeau-en-savoir-plus, commune-<statut>, *-contact). Nécessaire car nos liens sont en `rel="noreferrer"`. Les variables d'environnement restent des URL nues.
 - CSP : `https://stats.tndm.fr` dans `script-src`, `connect-src`, `img-src` ; **pas** dans `frame-src`. Test : `src/matomo-csp.test.ts`.
 
+## Référencement (SEO)
+
+- **Seul `app.chatvote.org` est indexable** : Caddy envoie `X-Robots-Tag: noindex, nofollow` pour tout autre nom d'hôte (staging compris). `robots.txt` reste identique partout (un `Disallow` empêcherait de lire ce noindex).
+- **URL canonique** (`src/lib/seo.ts`) toujours sur `site` (production), sans paramètres de suivi : `/` pour Saint-Saturnin, `/?commune=<INSEE>` pour les autres communes ouvertes, chemins sans barre oblique finale. Reprise dans `og:url`. Pas de `canonical` sur les pages `noindex`.
+- Page du chat : titre et description propres à la commune (`communePageMeta`), `<h1>` masqué à l'écran avec le nom de la commune, données structurées JSON-LD (`chatJsonLd` : association Tandem avec le même `@id` que tndm.fr, site et application). Le JSON-LD n'est pas exécuté : la CSP ne s'y applique pas.
+- `robots.txt` (bloque `/api/`) et `sitemap.xml` (accueil, communes `available`, pages légales) sont prérendus : ouvrir une commune met le sitemap à jour au déploiement suivant.
+- Icônes : `favicon.svg`, `favicon-96.png`, `apple-touch-icon.png` (générés depuis le SVG) ; `/favicon.ico` est réécrit vers le PNG par Caddy.
+- 404 : `src/pages/404.astro` (prérendue, `noindex`) pour toute route inconnue ; un code commune inconnu garde sa page dans `index.astro`.
+
 ## Contraintes de confidentialité
 
 - Pas d'analytics tiers (la mesure d'audience est Matomo, auto-hébergé), pas de Google Fonts, pas de CDN. **Exception actée : le script du widget Zaq** (hébergé et exploité par Tandem, mais d'une autre origine : il s'exécute dans notre page avec accès à son DOM et à ses cookies non-HttpOnly). La confiance accordée à Zaq est à valider (voir « À trancher »).
@@ -219,7 +228,10 @@ src/
   scripts/commune-switcher.ts  popover de recherche (navigateur)
   pages/index.astro            à la demande : chat, page « non disponible » ou 404
   pages/mentions-legales.astro, pages/politique-de-confidentialite.astro   pages légales statiques
+  pages/404.astro              page 404 du site (prérendue, servie par l'adapter Node pour toute route inconnue)
   pages/communes-index.json.ts index de recherche, prérendu
+  pages/robots.txt.ts, pages/sitemap.xml.ts   prérendus (voir « Référencement »)
+  lib/seo.ts                   URL canoniques, titres, sitemap, robots.txt, JSON-LD
   pages/api/widget-identity.ts endpoint à la demande
   pages/api/pv/[commune]/[file].ts  PV augmenté (HTML converti ou PDF relayé), à la demande
 scripts/
@@ -237,7 +249,7 @@ public/
   fonts/                       Manrope .woff2 + licence OFL
   zaq-widget.css               thème du widget (propriétés --zaq-widget-*), servi tel quel, URL stable
   logo-chatvote.svg, tandem-logo.svg
-  favicon.svg
+  favicon.svg, favicon-96.png, apple-touch-icon.png
 astro.config.mjs               adapter Node, schéma astro:env, options CSP-friendly
 Dockerfile                     image du front (pnpm, Node 24, Debian)
 deploy/base/Caddyfile          CSP et en-têtes par chemin (remplace vercel.json)
@@ -325,7 +337,7 @@ Logo ChatVote en grand (taille relative à la hauteur de l'écran) et texte d'in
 - Le guide indique que Zaq vérifie que la conversation appartient au `user_id` (le cookie `conversationId` est modifiable par le visiteur) : à confirmer avec Zaq.
 - Demander une **limitation de débit** par widget (notre endpoint est ouvert, voir « À trancher »).
 - Obtenir les **valeurs réelles de `iss` et `aud`**, une **URL stable** (prod et preview) et la liste des paramètres de personnalisation du widget (couleurs, polices, taille de l'iframe).
-- SEO : le contenu du widget n'est pas attribué à notre page. Soigner `title`, `description`, Open Graph, et le texte d'accueil.
+- SEO : le contenu du widget n'est pas attribué à notre page (voir « Référencement »). Piste : rendre les PV augmentés indexables (une page par séance), à valider.
 
 ## Conventions de code
 

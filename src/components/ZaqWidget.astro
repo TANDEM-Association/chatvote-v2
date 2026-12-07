@@ -4,11 +4,13 @@ import { PUBLIC_ZAQ_WIDGET_ID } from "astro:env/server";
 interface Props {
   /** Code INSEE de la commune affichée (cookie de conversation). */
   communeCode: string;
+  /** Nom de la commune (titre de la page). */
+  communeName: string;
   /** Contexte transmis à Zaq pour la première question (voir buildPromptContext). */
   promptContext: string;
 }
 
-const { communeCode, promptContext } = Astro.props;
+const { communeCode, communeName, promptContext } = Astro.props;
 
 // URL Zaq : PUBLIC_ZAQ_URL, voir ZAQ-WIDGET-INTEGRATION.en.md
 const zaqUrl = import.meta.env.PUBLIC_ZAQ_URL.trim();
@@ -31,6 +33,9 @@ const zaqWidgetUrl = new URL(
 >
   <!-- Accueil : le widget Zaq le recouvre dès qu'on l'utilise -->
   <div class="welcome">
+    <!-- Titre de la page pour les moteurs et les lecteurs d'écran ; masqué à l'écran
+         (le logo et le texte d'accueil jouent ce rôle visuellement). -->
+    <h1 class="sr-only">{communeName} : comprenez ce que votre mairie décide</h1>
     <img
       class="welcome-logo"
       src="/logo-chatvote.svg"
@@ -96,6 +101,15 @@ const zaqWidgetUrl = new URL(
     font-size: var(--body-md-size);
     line-height: var(--body-md-line);
     text-wrap: balance;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   @media (min-width: 768px) {

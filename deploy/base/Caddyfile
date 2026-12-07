@@ -40,9 +40,17 @@
 
 	header @communes >Cache-Control "public, max-age=3600"
 
+	# Seul le domaine de production est indexable : staging (même contenu) et tout
+	# autre nom d'hôte reçoivent noindex, pour éviter les doublons dans les moteurs.
+	@noindex not host app.chatvote.org
+	header @noindex X-Robots-Tag "noindex, nofollow"
+
 	# Anciens domaines (DNS vers ce cluster) : redirection permanente vers l'adresse canonique.
 	@legacy host chatvote.org www.chatvote.org
 	redir @legacy https://app.chatvote.org{uri} permanent
+
+	# Demandé d'office par les robots et vieux navigateurs : on sert le PNG.
+	rewrite /favicon.ico /favicon-96.png
 
 	respond /healthz 200
 
