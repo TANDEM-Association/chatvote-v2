@@ -3,6 +3,7 @@
 // Aucun script Zaq ici : ni jeton, ni cookie. Le conteneur porte [data-chat-frame]
 // pour que la bascule « Comptes rendus » (records-modal.ts) fonctionne aussi.
 //
+import { withCampaign } from "../lib/campaign";
 
 interface Props {
   variant: "unfunded" | "partially-funded" | "funded" | "not-found";
@@ -15,7 +16,10 @@ const { variant, communeName, communePostalCode } = Astro.props;
 const communeLabel = communePostalCode
   ? `${communeName} (${communePostalCode})`
   : communeName;
-const donateUrl = import.meta.env.PUBLIC_DONATE_URL;
+const donateUrl = withCampaign(
+  import.meta.env.PUBLIC_DONATE_URL,
+  `commune-${variant}`,
+);
 
 const notYetAvailable = `${communeLabel} n'est pas encore disponible dans ChatVote`;
 

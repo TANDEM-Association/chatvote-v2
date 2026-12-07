@@ -3,12 +3,13 @@
 // site Tandem, adaptée à ChatVote. Les passages « À COMPLÉTER » restent à
 // renseigner avant publication.
 import LegalPage from "../components/LegalPage.astro";
+import { withCampaignPath } from "../lib/campaign";
 
-const tandemHref = (import.meta.env.PUBLIC_LOGO_TANDEM_HREF ?? "").replace(
-  /\/$/,
-  "",
+const contactHref = withCampaignPath(
+  import.meta.env.PUBLIC_LOGO_TANDEM_HREF,
+  "/contact",
+  "confidentialite-contact",
 );
-const contactHref = tandemHref ? `${tandemHref}/contact` : "";
 
 // Durée des cookies userID et conversationId, en mois (même variable que le code des cookies).
 const cookieMaxAge = Number(

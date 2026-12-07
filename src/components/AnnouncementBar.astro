@@ -1,10 +1,11 @@
 ---
+import { withCampaign } from "../lib/campaign";
 import DonateButton from "./DonateButton.astro";
 
 // Masqué sous 768 px pour laisser la hauteur au chat : sur mobile, le bouton
 // « Soutenir » est dans le header.
-// TODO: PUBLIC_MORE_URL à définir ; vide = lien masqué.
-const moreUrl = import.meta.env.PUBLIC_MORE_URL;
+// PUBLIC_MORE_URL vide = lien masqué.
+const moreUrl = withCampaign(import.meta.env.PUBLIC_MORE_URL, "bandeau-en-savoir-plus");
 ---
 
 <div class="bar">

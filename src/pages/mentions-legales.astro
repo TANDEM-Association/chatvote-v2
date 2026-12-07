@@ -1,12 +1,13 @@
 ---
 // Page statique (prérendue). Contenu repris des mentions légales du site Tandem.
 import LegalPage from "../components/LegalPage.astro";
+import { withCampaignPath } from "../lib/campaign";
 
-const tandemHref = (import.meta.env.PUBLIC_LOGO_TANDEM_HREF ?? "").replace(
-  /\/$/,
-  "",
+const contactHref = withCampaignPath(
+  import.meta.env.PUBLIC_LOGO_TANDEM_HREF,
+  "/contact",
+  "mentions-legales-contact",
 );
-const contactHref = tandemHref ? `${tandemHref}/contact` : "";
 ---
 
 <LegalPage

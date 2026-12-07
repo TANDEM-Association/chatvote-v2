@@ -2,15 +2,21 @@
 // Bouton « Soutenir » (PUBLIC_DONATE_URL ; vide = rien n'est rendu).
 //  - « responsive » : libellé long dès 640 px (bandeau) ;
 //  - « short »      : toujours « Soutenir » (header mobile).
-// TODO: PUBLIC_DONATE_URL à définir.
+// `placement` : valeur de mtm_content (campagne Matomo, voir lib/campaign.ts).
+import { withCampaign } from "../lib/campaign";
 
 interface Props {
   label?: "responsive" | "short";
+  placement?: string;
   class?: string;
 }
 
-const { label = "responsive", class: className } = Astro.props;
-const donateUrl = import.meta.env.PUBLIC_DONATE_URL;
+const {
+  label = "responsive",
+  placement = "bandeau-soutenir",
+  class: className,
+} = Astro.props;
+const donateUrl = withCampaign(import.meta.env.PUBLIC_DONATE_URL, placement);
 ---
 
 {

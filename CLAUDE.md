@@ -91,13 +91,14 @@ Variables **serveur** (jamais de préfixe `PUBLIC_`, jamais dans le code ni dans
 ```
 # Durée de vie des cookies userID et conversationId, en secondes (provisoire : 12 mois)
 PUBLIC_USER_ID_COOKIE_MAX_AGE=31536000
-# Liens à définir plus tard
-PUBLIC_DONATE_URL=
+# Liens sortants : sans paramètres, les tags de campagne Matomo (mtm_*) sont
+# ajoutés par le code (src/lib/campaign.ts). Vide = lien masqué.
+PUBLIC_DONATE_URL=https://tndm.fr/soutenir
 PUBLIC_LOGO_HREF=
 # Lien du logo Tandem dans le header
-PUBLIC_LOGO_TANDEM_HREF=
-# Lien « En savoir plus » du bandeau (à définir)
-PUBLIC_MORE_URL=
+PUBLIC_LOGO_TANDEM_HREF=https://tndm.fr/
+# Lien « En savoir plus » du bandeau
+PUBLIC_MORE_URL=https://tndm.fr/soutenir
 
 # --- Widget Zaq ---
 PUBLIC_ZAQ_URL=https://zaq-staging.51.159.27.173.sslip.io
@@ -145,6 +146,7 @@ Synthèses des procès-verbaux de conseils municipaux, produites hors du site pa
 - **Matomo ignore les visites dont l'adresse n'est pas déclarée** pour le site : seule `app.chatvote.org` l'est. Si la production est servie ailleurs, demander à l'infra de l'ajouter. Previews et `localhost` ne sont pas comptés.
 - Réglages de l'instance (confirmés par l'infra) : IP anonymisée sur 2 octets, Do Not Track pris en charge, journaux de visite supprimés à **90 jours**, pas de User ID / sessions / heatmaps / formulaires, extensions verrouillées. Pas de base GeoIP (aucune localisation par IP) ; un pays approximatif peut venir de la langue du navigateur : écrire « la localisation par adresse IP n'est pas utilisée », pas « la localisation n'est pas collectée ».
 - **Opposition** : case à cocher dans `/politique-de-confidentialite` (`src/scripts/matomo-optout.ts`, fonctions `optUserOut` / `forgetUserOptOut` / `isUserOptedOut` de `matomo.js`). L'iframe d'opposition Matomo **n'est pas publiée** (partie de l'interface d'administration). Le choix est mémorisé par le cookie first-party `mtm_consent_removed`, posé **seulement après une opposition**.
+- **Liens sortants vers tndm.fr** : `src/lib/campaign.ts` ajoute `mtm_campaign=chatvote`, `mtm_source=app.chatvote.org`, `mtm_medium=referral` et `mtm_content=<emplacement>` (header-logo, header-soutenir, bandeau-soutenir, bandeau-en-savoir-plus, commune-<statut>, *-contact). Nécessaire car nos liens sont en `rel="noreferrer"`. Les variables d'environnement restent des URL nues.
 - CSP : `https://stats.tndm.fr` dans `script-src`, `connect-src`, `img-src` ; **pas** dans `frame-src`. Test : `src/matomo-csp.test.ts`.
 
 ## Contraintes de confidentialité
