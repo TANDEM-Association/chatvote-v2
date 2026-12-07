@@ -49,6 +49,7 @@ const title =
     request.kind === "available" ? (
       <ZaqWidget
         communeCode={request.commune.code}
+        communeName={request.commune.name}
         promptContext={request.promptContext}
       />
     ) : request.kind === "unavailable" ? (
