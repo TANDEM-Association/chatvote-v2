@@ -34,3 +34,20 @@ spec:
                 name: web
                 port:
                   number: 80
+---
+# http://chatvote.org et http://www.chatvote.org : passage en HTTPS, puis Caddy
+# redirige vers app.chatvote.org (voir le Caddyfile).
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: web-legacy-http
+spec:
+  entryPoints: [web]
+  routes:
+    - match: Host(`chatvote.org`) || Host(`www.chatvote.org`)
+      kind: Rule
+      middlewares:
+        - name: redirect-https
+      services:
+        - name: web
+          port: 80

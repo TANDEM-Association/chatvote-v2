@@ -1,0 +1,31 @@
+# Redirection HTTP → HTTPS (301). Les Ingress de app.yaml n'écoutent que sur
+# l'entrée « websecure » (443) : sans ceci, Traefik répond 404 en http://.
+# IngressRoute (CRD Traefik) plutôt qu'Ingress annoté : le middleware y est référencé
+# par son nom, sans préfixe de namespace à adapter dans chaque overlay.
+# Les validations HTTP-01 de cert-manager passent avant (règle plus longue, donc
+# prioritaire pour Traefik) : les renouvellements de certificats ne sont pas redirigés.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: redirect-https
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: web-http
+spec:
+  entryPoints: [web]
+  routes:
+    # Hôte remplacé par l'overlay staging (comme pour l'Ingress « web »).
+    - match: Host(`app.chatvote.org`)
+      kind: Rule
+      middlewares:
+        - name: redirect-https
+      # Jamais atteint (le middleware répond avant), mais obligatoire.
+      services:
+        - name: web
+          port: 80

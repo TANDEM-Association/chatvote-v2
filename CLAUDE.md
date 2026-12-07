@@ -209,7 +209,8 @@ Cluster Kapsule `k8s-ingestion` (Paris), où tourne déjà Zaq (`chatvote-prod`,
 3. **Manifestes** (kustomize : `deploy/base` + un overlay par environnement). Le tag de l'image se règle dans `deploy/overlays/<env>/kustomization.yaml`. Vérifier le rendu puis déployer : `kubectl kustomize deploy/overlays/staging`, `kubectl diff -k deploy/overlays/staging`, `kubectl apply -k deploy/overlays/staging` (idem `prod`). Les overlays fixent le namespace, le domaine et l'origine Zaq (staging : Zaq de staging). Les secrets `web-env` et `scaleway-registry` doivent exister dans le namespace.
 4. **DNS** (zone hors Scaleway et hors Vercel) : enregistrement A du nom d'hôte vers `51.159.27.173`.
 5. Derrière Traefik, `security.allowedDomains` (`**.chatvote.org`, https) permet à Astro de reconstruire l'URL publique ; sans lui, `/api/widget-identity` refuse les requêtes qui portent un en-tête `Origin`. Caddy garde les `X-Forwarded-*` de Traefik (`trusted_proxies`).
-6. Le Caddyfile ne se teste pas en `pnpm dev` : vérifier avec `curl -I` sur la page, `/fonts/Manrope-Variable.woff2` et `/zaq-widget.css`, et la console du navigateur (aucune erreur CSP).
+6. **HTTP → HTTPS** : `deploy/base/http-redirect.yaml` (Middleware Traefik `redirectScheme` + IngressRoute sur l'entrée `web`, 301). Hôte remplacé par l'overlay staging ; en prod, `legacy-redirect.yaml` couvre aussi `chatvote.org` et `www`. Les validations HTTP-01 de cert-manager restent prioritaires (règle plus longue).
+7. Le Caddyfile ne se teste pas en `pnpm dev` : vérifier avec `curl -I` sur la page, `/fonts/Manrope-Variable.woff2` et `/zaq-widget.css`, et la console du navigateur (aucune erreur CSP).
 
 ## Structure du projet
 
@@ -262,7 +263,7 @@ public/
 astro.config.mjs               adapter Node, schéma astro:env, options CSP-friendly
 Dockerfile                     image du front (pnpm, Node 24, Debian)
 deploy/base/Caddyfile          CSP et en-têtes par chemin (remplace vercel.json)
-deploy/base/app.yaml, deploy/overlays/{staging,prod}   Deployment, Service, Ingress Kubernetes (Caddy en conteneur du même pod), kustomize
+deploy/base/app.yaml, http-redirect.yaml, deploy/overlays/{staging,prod}   Deployment, Service, Ingress Kubernetes (Caddy en conteneur du même pod), kustomize
 biome.json
 .nvmrc
 .env.example
