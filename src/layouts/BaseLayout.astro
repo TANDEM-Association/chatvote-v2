@@ -87,6 +87,9 @@ const ogImage = new URL("/og-image.png", origin);
       )
     }
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- PNG : navigateurs sans SVG et résultats de recherche ; iOS (écran d'accueil). -->
+    <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link
       rel="preload"
       href="/fonts/Manrope-Variable.woff2"
