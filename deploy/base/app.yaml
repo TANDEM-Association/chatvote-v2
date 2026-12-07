@@ -7,12 +7,18 @@ metadata:
   labels: { app: web }
 spec:
   replicas: 1
+  # Mise à jour sans coupure : le nouveau pod doit être prêt avant l'arrêt de l'ancien.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
   selector:
     matchLabels: { app: web }
   template:
     metadata:
       labels: { app: web }
     spec:
+      # Pause preStop (10 s) + arrêt propre : largement sous ce délai.
+      terminationGracePeriodSeconds: 30
       imagePullSecrets:
         - name: scaleway-registry # existe déjà dans chatvote-prod ; à vérifier/créer en staging
       securityContext:
@@ -36,6 +42,11 @@ spec:
           readinessProbe:
             tcpSocket: { port: 4321 }
             periodSeconds: 5
+          # À l'arrêt, Traefik envoie encore des requêtes le temps de retirer le pod
+          # de ses routes : continuer à servir 10 s avant de recevoir SIGTERM.
+          lifecycle:
+            preStop:
+              sleep: { seconds: 10 }
         - name: caddy
           image: caddy:2-alpine
           args:
@@ -65,6 +76,9 @@ spec:
           readinessProbe:
             httpGet: { path: /healthz, port: 8080 }
             periodSeconds: 5
+          lifecycle:
+            preStop:
+              sleep: { seconds: 10 }
           volumeMounts:
             - { name: caddyfile, mountPath: /etc/caddy, readOnly: true }
             - { name: tmp, mountPath: /tmp }
