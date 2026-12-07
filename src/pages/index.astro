@@ -11,7 +11,12 @@ import { getCommuneStatus } from "../data/availability";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { resolveCommuneRequest } from "../lib/commune/commune-request";
 import { findCommune } from "../lib/commune/communes-data";
-import { communeLabel, communePageMeta, communePath } from "../lib/seo";
+import {
+  chatJsonLd,
+  communeLabel,
+  communePageMeta,
+  communePath,
+} from "../lib/seo";
 
 const request = resolveCommuneRequest(Astro.url.searchParams.get("commune"), {
   find: findCommune,
@@ -51,6 +56,9 @@ const { title, description } =
   noindex={request.kind !== "available"}
   commune={commune}
   canonical={commune ? communePath(commune.code) : undefined}
+  jsonLd={request.kind === "available" && Astro.site
+    ? chatJsonLd(Astro.site)
+    : undefined}
 >
   {
     request.kind === "available" ? (

@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   canonicalPath,
+  chatJsonLd,
   communeLabel,
   communePageMeta,
   communePath,
   robotsTxt,
+  serializeJsonLd,
   sitemapPaths,
   sitemapXml,
 } from "./seo";
@@ -85,5 +87,22 @@ describe("sitemap", () => {
     const robots = robotsTxt(site);
     expect(robots).toContain("Disallow: /api/");
     expect(robots).toContain("Sitemap: https://app.chatvote.org/sitemap.xml");
+  });
+});
+
+describe("données structurées", () => {
+  it("relie ChatVote à l'association Tandem de tndm.fr", () => {
+    const data = chatJsonLd(new URL("https://app.chatvote.org"));
+    const ngo = data["@graph"][0];
+    const website = data["@graph"][1];
+    expect(ngo?.["@id"]).toBe("https://tndm.fr/#organization");
+    expect(website?.publisher).toEqual({ "@id": ngo?.["@id"] });
+    expect(website?.url).toBe("https://app.chatvote.org/");
+  });
+
+  it("échappe < pour ne pas fermer la balise script", () => {
+    expect(serializeJsonLd({ x: "</script><b>" })).toBe(
+      '{"x":"\\u003c/script>\\u003cb>"}',
+    );
   });
 });

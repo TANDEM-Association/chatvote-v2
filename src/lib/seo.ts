@@ -91,3 +91,57 @@ Disallow: /api/
 Sitemap: ${new URL("/sitemap.xml", site).href}
 `;
 }
+
+/** Identifiant de l'association dans les données structurées de tndm.fr. */
+const TANDEM_ORGANIZATION_ID = "https://tndm.fr/#organization";
+
+/**
+ * Données structurées schema.org de la page du chat : l'association (même `@id`
+ * que sur tndm.fr, pour que les moteurs relient les deux sites), le site et
+ * l'application ChatVote.
+ */
+export function chatJsonLd(site: URL) {
+  const home = new URL("/", site).href;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "NGO",
+        "@id": TANDEM_ORGANIZATION_ID,
+        name: "TANDEM",
+        alternateName: "TANDEM — Tech & Démocratie",
+        url: "https://tndm.fr",
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${home}#website`,
+        name: "ChatVote",
+        url: home,
+        inLanguage: "fr-FR",
+        publisher: { "@id": TANDEM_ORGANIZATION_ID },
+      },
+      {
+        "@type": "WebApplication",
+        "@id": `${home}#app`,
+        name: "ChatVote",
+        url: home,
+        description:
+          "ChatVote transforme les procès-verbaux municipaux en réponses simples, neutres et sourcées : posez vos questions sur ce que décide votre mairie.",
+        applicationCategory: "ReferenceApplication",
+        operatingSystem: "Tous (navigateur web)",
+        inLanguage: "fr-FR",
+        isAccessibleForFree: true,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+        publisher: { "@id": TANDEM_ORGANIZATION_ID },
+      },
+    ],
+  };
+}
+
+/**
+ * Sérialise des données structurées pour un `<script type="application/ld+json">` :
+ * `<` est échappé pour qu'aucune valeur ne puisse fermer la balise.
+ */
+export function serializeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replaceAll("<", "\\u003c");
+}
