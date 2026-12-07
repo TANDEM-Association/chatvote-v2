@@ -42,3 +42,52 @@ export function communePageMeta(
     description: `Posez vos questions sur les décisions du conseil municipal de ${commune.name} (${commune.departmentName}) : des réponses simples, neutres et sourcées, tirées des procès-verbaux.`,
   };
 }
+
+/** Pages statiques indexables (hors pages de commune). */
+export const STATIC_PAGES = [
+  "/mentions-legales",
+  "/politique-de-confidentialite",
+] as const;
+
+/**
+ * Chemins du sitemap : l'accueil, les pages légales et chaque commune ouverte.
+ * Les communes non ouvertes (noindex) n'y figurent pas.
+ */
+export function sitemapPaths(
+  statuses: Readonly<Record<string, string>>,
+): string[] {
+  const communes = Object.entries(statuses)
+    .filter(([, status]) => status === "available")
+    .map(([code]) => communePath(code));
+  return [...new Set(["/", ...communes, ...STATIC_PAGES])];
+}
+
+const escapeXml = (value: string) =>
+  value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+
+/** Sitemap XML (protocole sitemaps.org) des chemins donnés, sur l'origine `site`. */
+export function sitemapXml(site: URL, paths: readonly string[]): string {
+  const urls = paths
+    .map(
+      (path) =>
+        `  <url><loc>${escapeXml(new URL(path, site).href)}</loc></url>`,
+    )
+    .join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>
+`;
+}
+
+/** robots.txt : tout est ouvert sauf les routes serveur (/api/). */
+export function robotsTxt(site: URL): string {
+  return `User-agent: *
+Disallow: /api/
+
+Sitemap: ${new URL("/sitemap.xml", site).href}
+`;
+}

@@ -4,6 +4,9 @@ import {
   communeLabel,
   communePageMeta,
   communePath,
+  robotsTxt,
+  sitemapPaths,
+  sitemapXml,
 } from "./seo";
 
 describe("communePath", () => {
@@ -49,5 +52,38 @@ describe("communePageMeta", () => {
 
   it("omet le code postal quand la commune n'en a pas", () => {
     expect(communeLabel({ name: "X", postalCodes: [] })).toBe("X");
+  });
+});
+
+describe("sitemap", () => {
+  const site = new URL("https://app.chatvote.org");
+
+  it("liste l'accueil, les communes ouvertes et les pages légales, une seule fois", () => {
+    expect(
+      sitemapPaths({
+        "63396": "available",
+        "71309": "funded",
+        "12345": "available",
+      }),
+    ).toEqual([
+      "/",
+      "/?commune=12345",
+      "/mentions-legales",
+      "/politique-de-confidentialite",
+    ]);
+  });
+
+  it("échappe les URL dans le XML", () => {
+    const xml = sitemapXml(site, ["/", "/?commune=1&x=2"]);
+    expect(xml).toContain("<loc>https://app.chatvote.org/</loc>");
+    expect(xml).toContain(
+      "<loc>https://app.chatvote.org/?commune=1&amp;x=2</loc>",
+    );
+  });
+
+  it("robots.txt bloque /api/ et pointe vers le sitemap", () => {
+    const robots = robotsTxt(site);
+    expect(robots).toContain("Disallow: /api/");
+    expect(robots).toContain("Sitemap: https://app.chatvote.org/sitemap.xml");
   });
 });
