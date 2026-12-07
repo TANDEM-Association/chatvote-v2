@@ -6,7 +6,7 @@ resources:
   - ../../base
 images:
   - name: rg.fr-par.scw.cloud/chatvote-v2/web
-    newTag: staging-2   # tag de l'image construite pour le staging
+    newTag: staging-3   # tag de l'image construite pour le staging
 patches:
   # Origine Zaq de staging (CSP, CORS, Permissions-Policy)
   - patch: |-
