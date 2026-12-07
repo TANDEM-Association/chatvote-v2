@@ -219,6 +219,7 @@ src/
   scripts/commune-switcher.ts  popover de recherche (navigateur)
   pages/index.astro            à la demande : chat, page « non disponible » ou 404
   pages/mentions-legales.astro, pages/politique-de-confidentialite.astro   pages légales statiques
+  pages/404.astro              page 404 du site (prérendue, servie par l'adapter Node pour toute route inconnue)
   pages/communes-index.json.ts index de recherche, prérendu
   pages/api/widget-identity.ts endpoint à la demande
   pages/api/pv/[commune]/[file].ts  PV augmenté (HTML converti ou PDF relayé), à la demande

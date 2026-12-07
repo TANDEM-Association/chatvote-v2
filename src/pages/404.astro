@@ -1,0 +1,140 @@
+---
+// Page 404 du site (prérendue). Servie par l'adapter Node, avec le statut 404,
+// pour toute route inconnue. Modèle : page « introuvable » de tndm.fr.
+// Le code commune inconnu (`/?commune=…`) garde sa propre page (index.astro).
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Page introuvable - ChatVote"
+  description="Cette page n'existe pas ou a été déplacée."
+  noindex
+>
+  <section class="stage" aria-labelledby="not-found-title">
+    <div class="notice">
+      <img
+        class="logo"
+        src="/logo-chatvote.svg"
+        alt=""
+        width="500"
+        height="500"
+      />
+      <p class="eyebrow">Erreur 404</p>
+      <h1 id="not-found-title" class="title">Page introuvable</h1>
+      <p class="text">
+        Cette page n'existe pas ou a été déplacée. Retrouvez votre commune ou
+        revenez à l'accueil.
+      </p>
+      <div class="actions">
+        <!-- Ouvre le sélecteur de commune du layout (commune-switcher.ts). -->
+        <button
+          type="button"
+          class="button primary"
+          popovertarget="commune-popover"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+          data-commune-trigger
+        >
+          Trouver ma commune
+        </button>
+        <a class="button outline" href="/">Retour à l'accueil</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+    padding: var(--gutter);
+  }
+
+  .notice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    max-width: 34rem;
+    text-align: center;
+  }
+
+  .logo {
+    width: clamp(5rem, 22dvh, 10rem);
+    height: auto;
+  }
+
+  /* « Eyebrow » de tndm.fr (12 px mobile, 13 px dès 768 px). */
+  .eyebrow {
+    font-size: 0.75rem;
+    line-height: 1.4;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+
+    @media (min-width: 768px) {
+      font-size: 0.8125rem;
+    }
+  }
+
+  .title {
+    font-size: var(--display-lg-size);
+    line-height: var(--display-lg-line);
+    font-weight: 800;
+    text-wrap: balance;
+  }
+
+  .text {
+    font-size: var(--body-lg-size);
+    line-height: var(--body-lg-line);
+    text-wrap: balance;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    margin-top: var(--space-2);
+  }
+
+  .button {
+    padding: var(--space-3) var(--space-6);
+    border: 1px solid transparent;
+    border-radius: var(--radius-full);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+
+    /* Le contour de focus est orange : on le décale pour qu'il reste visible. */
+    &:focus-visible {
+      outline-offset: 3px;
+    }
+  }
+
+  .primary {
+    background: var(--brand-orange);
+    color: #fff;
+
+    &:hover {
+      filter: brightness(1.15);
+    }
+  }
+
+  .outline {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--ink);
+
+    &:hover {
+      border-color: var(--ink);
+    }
+  }
+</style>
