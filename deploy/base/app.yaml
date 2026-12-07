@@ -14,19 +14,19 @@ spec:
       labels: { app: web }
     spec:
       imagePullSecrets:
-        - name: scaleway-registry        # existe déjà dans chatvote-prod ; à vérifier/créer en staging
+        - name: scaleway-registry # existe déjà dans chatvote-prod ; à vérifier/créer en staging
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: web
-          image: rg.fr-par.scw.cloud/chatvote-v2/web:override-me   # tag fixé par l'overlay
+          image: rg.fr-par.scw.cloud/chatvote-v2/web:override-me # tag fixé par l'overlay
           ports:
             - containerPort: 4321
           envFrom:
             - secretRef:
-                name: web-env           # ZAQ_SIGNING_KEY, ZAQ_ISSUER, ZAQ_AUDIENCE (seules variables lues à l'exécution)
+                name: web-env # ZAQ_SIGNING_KEY, ZAQ_ISSUER, ZAQ_AUDIENCE (seules variables lues à l'exécution)
           resources:
             requests: { cpu: 50m, memory: 128Mi }
             limits: { memory: 384Mi }
@@ -38,7 +38,15 @@ spec:
             periodSeconds: 5
         - name: caddy
           image: caddy:2-alpine
-          args: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+          args:
+            [
+              "caddy",
+              "run",
+              "--config",
+              "/etc/caddy/Caddyfile",
+              "--adapter",
+              "caddyfile",
+            ]
           ports:
             - containerPort: 8080
           env:

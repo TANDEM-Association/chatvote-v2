@@ -7,4 +7,4 @@ resources:
   - legacy-redirect.yaml
 images:
   - name: rg.fr-par.scw.cloud/chatvote-v2/web
-    newTag: prod-2   # tag de l'image construite pour la prod
+    newTag: prod-2 # tag de l'image construite pour la prod
