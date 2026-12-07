@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { globalHeader, pathHeader } from "./caddyfile-helper";
+import { caddyfile, globalHeader, pathHeader } from "./caddyfile-helper";
 
 const envExample = readFileSync(
   new URL("../.env.example", import.meta.url),
@@ -50,6 +50,13 @@ describe("deploy/base/Caddyfile", () => {
 
   it("n'utilise ni unsafe-inline, ni unsafe-eval, ni joker", () => {
     expect(csp).not.toMatch(/unsafe-|\*/);
+  });
+
+  it("interdit l'indexation sur tout domaine autre que la production (staging)", () => {
+    expect(caddyfile).toMatch(/^\t@noindex not host app\.chatvote\.org$/m);
+    expect(caddyfile).toMatch(
+      /^\theader @noindex X-Robots-Tag "noindex, nofollow"$/m,
+    );
   });
 
   it("interdit d'être intégré ailleurs", () => {
