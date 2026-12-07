@@ -98,25 +98,34 @@ PUBLIC_LOGO_HREF=
 # Lien du logo Tandem dans le header
 PUBLIC_LOGO_TANDEM_HREF=https://tndm.fr/
 # Lien « En savoir plus » du bandeau
-PUBLIC_MORE_URL=https://tndm.fr/soutenir
+PUBLIC_MORE_URL=https://tndm.fr/
 
-# --- Widget Zaq ---
-PUBLIC_ZAQ_URL=https://zaq-staging.51.159.27.173.sslip.io
-# Préfixe de déploiement Zaq (vide si Zaq est servi à la racine)
-PUBLIC_ZAQ_PATH_PREFIX=/channels
-PUBLIC_ZAQ_WIDGET_ID=13
-# Côté serveur uniquement
-ZAQ_SIGNING_KEY=
-ZAQ_ISSUER=test-widget
-ZAQ_AUDIENCE=zaq-web-widget
-
-# --- Matomo (mesure d'audience, vide = désactivé) ---
+# --- Matomo (mesure d'audience, sans cookie de suivi) ---
+# URL de l'instance Matomo, sans slash final (vide = désactivé).
+# Son origine doit aussi figurer dans la CSP de deploy/base/Caddyfile.
 PUBLIC_MATOMO_URL=https://stats.tndm.fr
+# Identifiant du site ChatVote dans Matomo (3). Matomo ignore les visites dont
+# l'adresse n'est pas déclarée pour ce site (seule app.chatvote.org l'est).
 PUBLIC_MATOMO_SITE_ID=3
 
+# --- Widget Zaq ---
+# URL de base du serveur Zaq (prod). Écrite en dur dans deploy/base/Caddyfile (CSP, CORS) : à garder cohérente
+PUBLIC_ZAQ_URL=https://zaq.chatvote.org
+# Préfixe de déploiement Zaq (vide si Zaq est servi à la racine)
+PUBLIC_ZAQ_PATH_PREFIX=
+# Identifiant du widget (back-office Zaq). Obligatoire : le build échoue sans.
+PUBLIC_ZAQ_WIDGET_ID=
+# Côté serveur uniquement (jamais de préfixe PUBLIC_)
+# Clé de signature des jetons d'identité (HS256), fournie par Zaq
+ZAQ_SIGNING_KEY=
+# Doivent correspondre à identity_issuer / identity_audience côté Zaq
+ZAQ_ISSUER=
+ZAQ_AUDIENCE=
+
 # --- PV augmentés ---
-# Dossier pv/ du bucket Scaleway (avec /pv), lu par le serveur uniquement. Vide = aucun compte rendu.
-PV_BASE_URL=https://chatvote-pv-augmentes.s3.fr-par.scw.cloud/pv
+# Dossier pv/ du bucket Scaleway (avec /pv), lu par le serveur uniquement.
+# Vide = aucun compte rendu.
+PV_BASE_URL=
 ```
 
 ## Sélecteur de commune
