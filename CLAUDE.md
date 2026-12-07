@@ -112,7 +112,7 @@ PUBLIC_MATOMO_SITE_ID=3
 # URL de base du serveur Zaq (prod). Écrite en dur dans deploy/base/Caddyfile (CSP, CORS) : à garder cohérente
 PUBLIC_ZAQ_URL=https://zaq.chatvote.org
 # Préfixe de déploiement Zaq (vide si Zaq est servi à la racine)
-PUBLIC_ZAQ_PATH_PREFIX=
+PUBLIC_ZAQ_PATH_PREFIX=/channels
 # Identifiant du widget (back-office Zaq). Obligatoire : le build échoue sans.
 PUBLIC_ZAQ_WIDGET_ID=
 # Côté serveur uniquement (jamais de préfixe PUBLIC_)
@@ -204,7 +204,20 @@ frame-ancestors 'none'
 Cluster Kapsule `k8s-ingestion` (Paris), où tourne déjà Zaq (`chatvote-prod`, `chatvote-staging`). Traefik (IP `51.159.27.173`) et cert-manager (`ClusterIssuer letsencrypt-prod`) existent. Registry : `rg.fr-par.scw.cloud/chatvote-v2/web`.
 
 1. **Image** (nœuds en x86 : `--platform linux/amd64` sur Mac Apple). Les `PUBLIC_*`, `PUBLIC_ZAQ_WIDGET_ID` (obligatoire) et `PV_BASE_URL` sont **figées au build** : les mettre dans le secret du pod n'a aucun effet, il faut reconstruire l'image :
-   `docker build --platform linux/amd64 --build-arg PUBLIC_ZAQ_URL=… --build-arg PUBLIC_ZAQ_WIDGET_ID=… --build-arg PUBLIC_MATOMO_URL=https://stats.tndm.fr --build-arg PUBLIC_MATOMO_SITE_ID=3 --build-arg PV_BASE_URL=https://chatvote-pv-augmentes.s3.fr-par.scw.cloud/pv -t rg.fr-par.scw.cloud/chatvote-v2/web:<tag> .` puis `docker push`.
+   ```
+   docker build --platform linux/amd64 \
+     --build-arg PUBLIC_ZAQ_URL=… \
+     --build-arg PUBLIC_ZAQ_PATH_PREFIX=/channels \
+     --build-arg PUBLIC_ZAQ_WIDGET_ID=… \
+     --build-arg PUBLIC_MATOMO_URL=https://stats.tndm.fr \
+     --build-arg PUBLIC_MATOMO_SITE_ID=3 \
+     --build-arg PV_BASE_URL=https://chatvote-pv-augmentes.s3.fr-par.scw.cloud/pv \
+     --build-arg PUBLIC_DONATE_URL=https://tndm.fr/soutenir \
+     --build-arg PUBLIC_LOGO_TANDEM_HREF=https://tndm.fr/ \
+     --build-arg PUBLIC_MORE_URL=https://tndm.fr/ \
+     -t rg.fr-par.scw.cloud/chatvote-v2/web:<tag> .
+   ```
+   puis `docker push`. Valeurs par environnement : **staging** `PUBLIC_ZAQ_URL=https://zaq-staging.51.159.27.173.sslip.io`, `PUBLIC_ZAQ_WIDGET_ID=3` ; **prod** `PUBLIC_ZAQ_URL=https://zaq.chatvote.org`, `PUBLIC_ZAQ_WIDGET_ID=9`. Un lien (`PUBLIC_DONATE_URL`, `PUBLIC_LOGO_TANDEM_HREF`, `PUBLIC_MORE_URL`) omis au build = bouton ou lien masqué.
 2. **Secret d'exécution** `web-env` (namespace du déploiement) : `ZAQ_SIGNING_KEY`, `ZAQ_ISSUER`, `ZAQ_AUDIENCE` seulement : ce sont les seules variables lues à l'exécution. Jamais dans Git.
 3. **Manifestes** (kustomize : `deploy/base` + un overlay par environnement). Le tag de l'image se règle dans `deploy/overlays/<env>/kustomization.yaml`. Vérifier le rendu puis déployer : `kubectl kustomize deploy/overlays/staging`, `kubectl diff -k deploy/overlays/staging`, `kubectl apply -k deploy/overlays/staging` (idem `prod`). Les overlays fixent le namespace, le domaine et l'origine Zaq (staging : Zaq de staging). Les secrets `web-env` et `scaleway-registry` doivent exister dans le namespace.
 4. **DNS** (zone hors Scaleway et hors Vercel) : enregistrement A du nom d'hôte vers `51.159.27.173`.
