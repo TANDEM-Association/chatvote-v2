@@ -40,7 +40,7 @@ pnpm dev               # http://localhost:4321
 
 Les variables sont documentées dans [`.env.example`](.env.example).
 
-- **Navigateur** (`PUBLIC_*`) : URL, préfixe et identifiant du widget Zaq, durée de vie des cookies, liens (don, « En savoir plus », logos), instance Matomo (`PUBLIC_MATOMO_URL`, `PUBLIC_MATOMO_SITE_ID` ; l'une des deux vide = suivi désactivé). Un lien vide masque le bouton ou le lien concerné.
+- **Navigateur** (`PUBLIC_*`) : URL, préfixe et identifiant du widget Zaq, durée de vie des cookies, liens (don, « En savoir plus », logo Tandem), instance Matomo (`PUBLIC_MATOMO_URL`, `PUBLIC_MATOMO_SITE_ID` ; l'une des deux vide = suivi désactivé). Un lien vide masque le bouton ou le lien concerné.
 - **Serveur uniquement** : `ZAQ_SIGNING_KEY` (fournie par Zaq), `ZAQ_ISSUER`, `ZAQ_AUDIENCE` et `PV_BASE_URL` (stockage des PV augmentés ; vide = aucun compte rendu). Ne jamais préfixer les secrets par `PUBLIC_` ni les committer.
 
 ## Fonctionnement du widget

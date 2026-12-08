@@ -11,9 +11,7 @@ interface Props {
 
 const { communeName } = Astro.props;
 
-// Logo ChatVote « par » logo Tandem. Contenu final à définir avec le porteur du projet.
-// TODO: PUBLIC_LOGO_HREF à définir (clic sur le logo ChatVote) ; vide = logo sans lien.
-const logoHref = import.meta.env.PUBLIC_LOGO_HREF;
+// Logo ChatVote (lien vers l'accueil) « par » logo Tandem.
 const logoTandemHref = withCampaign(
   import.meta.env.PUBLIC_LOGO_TANDEM_HREF,
   "header-logo",
@@ -21,15 +19,9 @@ const logoTandemHref = withCampaign(
 ---
 
 <header class="header">
-  {
-    logoHref ? (
-      <a class="brand" href={logoHref}  aria-label="ChatVote">
-        <img class="logo" src="/logo-chatvote.svg" alt="" width="500" height="500" />
-      </a>
-    ) : (
-      <img class="logo" src="/logo-chatvote.svg" alt="ChatVote" width="500" height="500" />
-    )
-  }
+  <a class="brand" href="/">
+    <img class="logo" src="/logo-chatvote.svg" alt="ChatVote, accueil" width="500" height="500" />
+  </a>
   <span class="by">par</span>
   <a class="brand" href={logoTandemHref} target="_blank" rel="noopener noreferrer" aria-label="Tandem (s'ouvre dans un nouvel onglet)" >
   <img class="tandem" src="/tandem-logo.svg" alt="Tandem, tech et démocratie" width="402" height="140" />

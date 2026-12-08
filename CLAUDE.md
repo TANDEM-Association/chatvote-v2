@@ -38,7 +38,7 @@ Historique : une première version intégrait le chat via notre propre iframe (c
 | Identité visiteur | `user_id` = UUID v4 généré par l'endpoint, dans un cookie `userID` **HttpOnly**, pour que Zaq reconnaisse le visiteur et affiche son historique |
 | Langue du site | Français uniquement (`lang="fr"`), pas d'i18n |
 | Pages légales | `/mentions-legales` et `/politique-de-confidentialite` (statiques, mise en page `LegalPage.astro`, liens dans le footer) |
-| Liens (don, en savoir plus, logos) | Variables d'environnement ; lien vide = bouton ou lien masqué |
+| Liens (don, en savoir plus, logo Tandem) | Variables d'environnement ; lien vide = bouton ou lien masqué |
 
 Fichier réservé Astro 7 : ne **pas** créer `src/fetch.ts` (routage avancé).
 
@@ -94,7 +94,6 @@ PUBLIC_USER_ID_COOKIE_MAX_AGE=31536000
 # Liens sortants : sans paramètres, les tags de campagne Matomo (mtm_*) sont
 # ajoutés par le code (src/lib/campaign.ts). Vide = lien masqué.
 PUBLIC_DONATE_URL=https://tndm.fr/soutenir
-PUBLIC_LOGO_HREF=
 # Lien du logo Tandem dans le header
 PUBLIC_LOGO_TANDEM_HREF=https://tndm.fr/
 # Lien « En savoir plus » du bandeau
@@ -338,7 +337,7 @@ Fixe, non masquable, pas de bouton de fermeture :
 
 ### Header (`Header`)
 
-Logo ChatVote + « par » + logo Tandem (lien vers le site Tandem, `PUBLIC_LOGO_TANDEM_HREF`). Clic sur le logo ChatVote : `PUBLIC_LOGO_HREF`, **à définir** (vide = pas de lien). Contenu final à définir avec le porteur du projet.
+Logo ChatVote + « par » + logo Tandem (lien vers le site Tandem, `PUBLIC_LOGO_TANDEM_HREF`). Clic sur le logo ChatVote : page d'accueil (`/`, donc Saint-Saturnin). Contenu final à définir avec le porteur du projet.
 
 ### Footer (`Footer`)
 
@@ -398,7 +397,6 @@ Logo ChatVote en grand (taille relative à la hauteur de l'écran) et texte d'in
 - Durée de vie définitive des cookies, nom de la variable `PUBLIC_USER_ID_COOKIE_MAX_AGE` (elle couvre aussi `conversationId`).
 - Vérifier si le widget lui-même écrit dans le stockage de notre origine.
 - Vérifier la CSP sur le staging (`img-src`, `style-src`, `font-src`).
-- Lien « Soutenir », « En savoir plus » et destination du clic sur le logo ChatVote.
 - Contenu final du header, logo dans le footer, pages légales.
 - Audit de sécurité interne : `SECURITY-AUDIT.md` (local, gitignoré).
 - **PV augmentés** : clé d'écriture limitée pour l'équipe (IAM, droit `ObjectStorageObjectsWrite`) et envoi en ligne de commande. Publication des PV au statut `relu par agent` ou seulement après `relu par une personne` ? Qui lance `pnpm pv:index` avant l'envoi ?
