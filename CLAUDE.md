@@ -343,9 +343,9 @@ Logo ChatVote + « par » + logo Tandem (lien vers le site Tandem, `PUBLIC_LOGO_
 
 Texte seul, sans logo (un logo pourra être ajouté à l'enrichissement) :
 
-- Gauche : `© <année> TANDEM — Tech & Démocratie` ; droite : `Association loi 1901 · Saint-Saturnin`. Mention de version et de statut bêta.
+- Gauche : `© <année> TANDEM — Tech & Démocratie` ; droite : `Association loi 1901 · Saint-Saturnin`. Mention de version (« Version 2.3 »).
 - Fond `--surface-100`, filet `--border` en haut, texte `--ink-secondary`, petite taille (`--body-sm-*`).
-- Mobile-first : sous 640 px, une seule ligne en 12 px (`©année TANDEM`, `Bêta 1.2`, liens légaux) et avertissement IA court (« Réponses générées par IA, à vérifier. ») ; textes complets et blocs côte à côte dès 640 px.
+- Mobile-first : sous 640 px, une seule ligne en 12 px (`©année TANDEM`, `Version 2.3`, liens légaux) et avertissement IA court (« Réponses générées par IA, à vérifier. ») ; textes complets et blocs côte à côte dès 640 px.
 - Année du copyright : calculée au build.
 
 ### Accueil du widget (`ZaqWidget`)
