@@ -25,7 +25,7 @@ export type PvResult<T> =
   | { status: "error" };
 
 export interface PvStoreOptions {
-  /** URL de base du dossier `pv/` ; absente = aucun PV (ex. preview sans stockage). */
+  /** URL de base du dossier `pv/` ; absente = aucun PV (ex. dev sans stockage). */
   baseUrl: string | undefined;
   fetch?: typeof fetch;
   now?: () => number;

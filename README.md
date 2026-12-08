@@ -10,7 +10,7 @@ La commune se choisit dans l'URL (`?commune=<code INSEE>`, Saint-Saturnin, 63396
 
 - [Astro 7](https://astro.build) : site statique, avec **trois routes à la demande** : la page d'accueil (selon la commune), `/api/widget-identity` (jeton du widget) et `/api/pv/…` (PV augmentés)
 - TypeScript strict, CSS natif (pas de Tailwind), thème sombre unique, mobile-first
-- Déploiement sur Vercel (`@astrojs/vercel`)
+- Déploiement sur Scaleway (Kubernetes Kapsule) : adapter `@astrojs/node` derrière Caddy
 - Biome (lint + format), `astro check`, Vitest
 - Mesure d'audience par [Matomo](https://matomo.org) auto-hébergé (`stats.tndm.fr`), sans cookie de suivi
 - Aucune police ni script externe, à l'exception du script du widget Zaq et de Matomo
@@ -83,7 +83,8 @@ src/
 scripts/           build-communes-index.ts (build:data), build-pv-index.ts (pv:index)
 data/communes/     snapshot geo.api.gouv.fr
 public/            polices Manrope, logos, favicon, zaq-widget.css
-vercel.json        CSP et en-têtes de sécurité
+deploy/           Caddyfile (CSP, en-têtes), manifestes Kubernetes (kustomize)
+Dockerfile         image du site (Node 24)
 docs/              guide de style du widget, notes de migration Scaleway / Caddy
 ```
 
@@ -97,7 +98,7 @@ Si le widget Zaq est exposé via ngrok, deux protections bloquent le chargement 
 - Matomo fonctionne sans cookie de suivi, avec IP anonymisée ; le visiteur peut s'y opposer par une case à cocher dans la [politique de confidentialité](src/pages/politique-de-confidentialite.astro).
 - Le `userID` est un UUID aléatoire, pseudonyme, jamais dérivé de données personnelles.
 - Le widget Zaq pose aussi son propre cookie (`_zaq_key`) sur son origine.
-- CSP stricte dans `vercel.json` : l'origine Zaq y est écrite en dur et doit être mise à jour si `PUBLIC_ZAQ_URL` change (un test vérifie la cohérence). Elle autorise aussi `https://stats.tndm.fr` (Matomo).
+- CSP stricte dans `deploy/base/Caddyfile` : l'origine Zaq y est écrite en dur et doit être mise à jour si `PUBLIC_ZAQ_URL` change (un test vérifie la cohérence). Elle autorise aussi `https://stats.tndm.fr` (Matomo).
 - Pages légales : `/mentions-legales` et `/politique-de-confidentialite`.
 
 ## Documentation

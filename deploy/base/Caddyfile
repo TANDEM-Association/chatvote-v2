@@ -1,4 +1,4 @@
-# En-têtes de sécurité : traduction de vercel.json.
+# En-têtes de sécurité par chemin (CSP, CORS, cache).
 # Origines Zaq / Matomo : valeurs par défaut = production, surchargées par variables d'environnement (staging).
 {
 	admin off

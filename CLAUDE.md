@@ -54,8 +54,8 @@ Docs de référence : [guide d'intégration Zaq](https://github.com/www-zaq-ai/w
 - Reprise de conversation et contexte côté navigateur, une fois le widget prêt : `zaq.widget.updateContext({ conversation_id })` (Zaq vérifie que la conversation appartient au visiteur ; un identifiant inconnu échoue sans créer de conversation) ou, sans identifiant, `updateContext({ prompt_context })` (appliqué à la première question seulement).
 - Le widget émet sur l'iframe `#zaq-widget` : `zaq:ready`, `zaq:authenticated`, `zaq:authentication-required`, `zaq:disconnected` (`event.detail.reason` : `expired`, `store_unavailable`, `backend_revoked`) et `zaq:conversation` (`event.detail.conversation_id`, au premier message). Le renouvellement du jeton est géré par `embed.js`.
 - Réglages : `zaq.widget.getSettings()` / `updateSettings({ theme, language })` (`theme` : light, dark, auto ; `language` : en, fr, ar).
-- Les **origines autorisées** (localhost:4321, previews Vercel, domaine final) se configurent dans le back-office Zaq (`/bo/channels/retrieval/web_widget`).
-- Le CSS de notre page **ne traverse pas l'iframe**. Le style du widget passe par l'attribut `stylesheet-url` de `embed.js` : la feuille est chargée **dans l'iframe** et définit les propriétés personnalisables `--zaq-widget-*` (couleurs, police, rayon, largeur max, marge ; voir `docs/zaq-styling-guideline.md`, fourni par Zaq). Pas de `@layer`, pas de `!important`. L'URL relative est résolue contre l'origine de **notre** page ; les URL à l'intérieur de la feuille (polices) le sont contre la feuille. La CSP **du widget** doit autoriser notre domaine (`style-src`, `font-src`) : à vérifier avec Zaq, y compris pour chaque preview Vercel.
+- Les **origines autorisées** (localhost:4321, staging, domaine final) se configurent dans le back-office Zaq (`/bo/channels/retrieval/web_widget`).
+- Le CSS de notre page **ne traverse pas l'iframe**. Le style du widget passe par l'attribut `stylesheet-url` de `embed.js` : la feuille est chargée **dans l'iframe** et définit les propriétés personnalisables `--zaq-widget-*` (couleurs, police, rayon, largeur max, marge ; voir `docs/zaq-styling-guideline.md`, fourni par Zaq). Pas de `@layer`, pas de `!important`. L'URL relative est résolue contre l'origine de **notre** page ; les URL à l'intérieur de la feuille (polices) le sont contre la feuille. La CSP **du widget** doit autoriser notre domaine (`style-src`, `font-src`) : à vérifier avec Zaq, y compris pour le staging.
 
 ### Notre implémentation
 
@@ -152,7 +152,7 @@ Synthèses des procès-verbaux de conseils municipaux, produites hors du site pa
 
 - Instance **auto-hébergée par Tandem** : `https://stats.tndm.fr` (domaine stable ; l'infra prévient avant tout changement car la CSP en dépend). ID de site **3** (ChatVote ; tndm.fr = 1). Administration réservée au réseau privé (ZTNA) ; seuls `matomo.js` et `matomo.php` sont publics.
 - `src/scripts/matomo.ts` (bundlé, pas de script inline : CSP) charge `matomo.js` avec `disableCookies`, `setDoNotTrack`, `trackPageView`, `enableLinkTracking`. Variables `PUBLIC_MATOMO_URL` et `PUBLIC_MATOMO_SITE_ID` ; l'une des deux vide = suivi désactivé.
-- **Matomo ignore les visites dont l'adresse n'est pas déclarée** pour le site : seule `app.chatvote.org` l'est. Si la production est servie ailleurs, demander à l'infra de l'ajouter. Previews et `localhost` ne sont pas comptés.
+- **Matomo ignore les visites dont l'adresse n'est pas déclarée** pour le site : seule `app.chatvote.org` l'est. Si la production est servie ailleurs, demander à l'infra de l'ajouter. Le staging et `localhost` ne sont pas comptés.
 - Réglages de l'instance (confirmés par l'infra) : IP anonymisée sur 2 octets, Do Not Track pris en charge, journaux de visite supprimés à **90 jours**, pas de User ID / sessions / heatmaps / formulaires, extensions verrouillées. Pas de base GeoIP (aucune localisation par IP) ; un pays approximatif peut venir de la langue du navigateur : écrire « la localisation par adresse IP n'est pas utilisée », pas « la localisation n'est pas collectée ».
 - **Opposition** : case à cocher dans `/politique-de-confidentialite` (`src/scripts/matomo-optout.ts`, fonctions `optUserOut` / `forgetUserOptOut` / `isUserOptedOut` de `matomo.js`). L'iframe d'opposition Matomo **n'est pas publiée** (partie de l'interface d'administration). Le choix est mémorisé par le cookie first-party `mtm_consent_removed`, posé **seulement après une opposition**.
 - **Liens sortants vers tndm.fr** : `src/lib/campaign.ts` ajoute `mtm_campaign=chatvote`, `mtm_source=app.chatvote.org`, `mtm_medium=referral` et `mtm_content=<emplacement>` (header-logo, header-soutenir, bandeau-soutenir, bandeau-en-savoir-plus, commune-<statut>, *-contact). Nécessaire car nos liens sont en `rel="noreferrer"`. Les variables d'environnement restent des URL nues.
@@ -220,9 +220,9 @@ Cluster Kapsule `k8s-ingestion` (Paris), où tourne déjà Zaq (`chatvote-prod`,
    puis `docker push`. Valeurs par environnement : **staging** `PUBLIC_ZAQ_URL=https://zaq-staging.51.159.27.173.sslip.io`, `PUBLIC_ZAQ_WIDGET_ID=3` ; **prod** `PUBLIC_ZAQ_URL=https://zaq.chatvote.org`, `PUBLIC_ZAQ_WIDGET_ID=9`. Un lien (`PUBLIC_DONATE_URL`, `PUBLIC_LOGO_TANDEM_HREF`, `PUBLIC_MORE_URL`) omis au build = bouton ou lien masqué.
 2. **Secret d'exécution** `web-env` (namespace du déploiement) : `ZAQ_SIGNING_KEY`, `ZAQ_ISSUER`, `ZAQ_AUDIENCE` seulement : ce sont les seules variables lues à l'exécution. Jamais dans Git.
 3. **Manifestes** (kustomize : `deploy/base` + un overlay par environnement). Le tag de l'image se règle dans `deploy/overlays/<env>/kustomization.yaml`. Vérifier le rendu puis déployer : `kubectl kustomize deploy/overlays/staging`, `kubectl diff -k deploy/overlays/staging`, `kubectl apply -k deploy/overlays/staging` (idem `prod`). Les overlays fixent le namespace, le domaine et l'origine Zaq (staging : Zaq de staging). Les secrets `web-env` et `scaleway-registry` doivent exister dans le namespace.
-4. **DNS** (zone hors Scaleway et hors Vercel) : enregistrement A du nom d'hôte vers `51.159.27.173`.
+4. **DNS** (zone hors Scaleway) : enregistrement A du nom d'hôte vers `51.159.27.173`.
 5. Derrière Traefik, `security.allowedDomains` (`**.chatvote.org`, https) permet à Astro de reconstruire l'URL publique ; sans lui, `/api/widget-identity` refuse les requêtes qui portent un en-tête `Origin`. Caddy garde les `X-Forwarded-*` de Traefik (`trusted_proxies`).
-6. **HTTP → HTTPS** : `deploy/base/http-redirect.yaml` (Middleware Traefik `redirectScheme` + IngressRoute sur l'entrée `web`, 301). Hôte remplacé par l'overlay staging ; en prod, `legacy-redirect.yaml` couvre aussi `chatvote.org` et `www`. Les validations HTTP-01 de cert-manager restent prioritaires (règle plus longue).
+6. **HTTP → HTTPS** : `deploy/base/http-redirect.yaml` (Middleware Traefik `redirectScheme` + IngressRoute sur l'entrée `web`, 308 : redirection permanente de Traefik v3). Hôte remplacé par l'overlay staging ; en prod, `legacy-redirect.yaml` couvre aussi `chatvote.org` et `www`. Les validations HTTP-01 de cert-manager restent prioritaires (règle plus longue).
 7. Le Caddyfile ne se teste pas en `pnpm dev` : vérifier avec `curl -I` sur la page, `/fonts/Manrope-Variable.woff2` et `/zaq-widget.css`, et la console du navigateur (aucune erreur CSP).
 
 ## Structure du projet
@@ -275,7 +275,7 @@ public/
   favicon.svg, favicon-96.png, apple-touch-icon.png
 astro.config.mjs               adapter Node, schéma astro:env, options CSP-friendly
 Dockerfile                     image du front (pnpm, Node 24, Debian)
-deploy/base/Caddyfile          CSP et en-têtes par chemin (remplace vercel.json)
+deploy/base/Caddyfile          CSP et en-têtes par chemin
 deploy/base/app.yaml, http-redirect.yaml, deploy/overlays/{staging,prod}   Deployment, Service, Ingress Kubernetes (Caddy en conteneur du même pod), kustomize
 biome.json
 .nvmrc
@@ -356,10 +356,10 @@ Logo ChatVote en grand (taille relative à la hauteur de l'écran) et texte d'in
 
 ## Points d'attention (côté Zaq, hors périmètre de ce repo)
 
-- Ajouter nos origines (localhost, previews, domaine final) aux origines autorisées du widget.
+- Ajouter nos origines (localhost, staging, domaine final) aux origines autorisées du widget.
 - Le guide indique que Zaq vérifie que la conversation appartient au `user_id` (le cookie `conversationId` est modifiable par le visiteur) : à confirmer avec Zaq.
 - Demander une **limitation de débit** par widget (notre endpoint est ouvert, voir « À trancher »).
-- Obtenir les **valeurs réelles de `iss` et `aud`**, une **URL stable** (prod et preview) et la liste des paramètres de personnalisation du widget (couleurs, polices, taille de l'iframe).
+- Obtenir les **valeurs réelles de `iss` et `aud`**, une **URL stable** (prod et staging) et la liste des paramètres de personnalisation du widget (couleurs, polices, taille de l'iframe).
 - SEO : le contenu du widget n'est pas attribué à notre page (voir « Référencement »). Piste : rendre les PV augmentés indexables (une page par séance), à valider.
 
 ## Conventions de code
@@ -375,39 +375,38 @@ Logo ChatVote en grand (taille relative à la hauteur de l'écran) et texte d'in
 1. Scaffolding : `pnpm create astro@latest` (Astro 7.x), TS strict, Biome, `.nvmrc`, `.env.example`, repo Git.
 2. Tokens CSS, polices locales, layout de base, logos SVG locaux.
 3. Bandeau, header, footer.
-4. Widget Zaq : adapter Vercel, `/api/widget-identity`, `ZaqWidget` + `zaq-widget.ts`, variables d'environnement (avec tests unitaires du jeton et des cookies).
-5. `vercel.json` (CSP, en-têtes), déploiement Vercel avec previews par branche.
+4. Widget Zaq : adapter Node, `/api/widget-identity`, `ZaqWidget` + `zaq-widget.ts`, variables d'environnement (avec tests unitaires du jeton et des cookies).
+5. Caddyfile (CSP, en-têtes), déploiement Scaleway (staging puis prod).
 6. Recette (ci-dessous).
 
 ## Critères de recette
 
 - Le widget s'affiche, accepte une question, répond. Rechargement : le **même `userID`** est réutilisé et l'historique réapparaît.
 - Le jeton est renouvelé sans perdre la conversation quand il expire (renouvellement par `embed.js`).
-- **Sur une preview Vercel (avec la CSP)** : aucune requête ni erreur bloquée par la CSP dans la console ; l'onglet Réseau n'affiche aucune requête vers un domaine autre que le nôtre et celui de Zaq.
+- **Sur le staging (avec la CSP)** : aucune requête ni erreur bloquée par la CSP dans la console ; l'onglet Réseau n'affiche aucune requête vers un domaine autre que le nôtre et celui de Zaq.
 - Sélecteur : recherche (nom, INSEE, code postal), clavier, mobile 375 px, changement de commune puis reprise de conversation côté Zaq ; recette détaillée dans `docs/commune-selector-plan.md` §11 (historique Git).
 - Notre domaine pose **exactement deux cookies** (`userID` HttpOnly + `conversationId`), avec les attributs prévus (`Secure`, `SameSite=Lax`, `Path=/`, durée voulue), plus `mtm_consent_removed` **seulement après une opposition** à la mesure d'audience, et **aucun** `localStorage`/`sessionStorage` dans notre origine.
 - Matomo : après opposition (case décochée), plus aucune requête vers `matomo.php` ; recocher rétablit le suivi.
 - `GET /api/widget-identity` depuis un autre site ou sans `Origin` ni `Sec-Fetch-Site: same-origin` : refusé (403).
 - Aucune clé (`ZAQ_SIGNING_KEY`) dans le build client ni dans l'historique Git.
 - Cookies bloqués par le navigateur : le site ne plante pas (le widget démarre une nouvelle conversation, sans erreur visible).
-- PV augmentés : la liste et le détail s'affichent, PDF et PV officiel s'ouvrent ; stockage coupé ou `PV_BASE_URL` vide : la page reste utilisable et la modale affiche un message. Sur une preview Vercel, `/api/pv/…` répond (moteur Markdown natif bien embarqué).
+- PV augmentés : la liste et le détail s'affichent, PDF et PV officiel s'ouvrent ; stockage coupé ou `PV_BASE_URL` vide : la page reste utilisable et la modale affiche un message. Sur le staging, `/api/pv/…` répond (moteur Markdown natif bien embarqué dans l'image).
 - Pas de défilement parasite sur mobile (iOS Safari, Chrome Android) : le widget remplit exactement l'espace entre header et footer.
 - Lighthouse et accessibilité corrects (contrastes, focus visible).
 - `pnpm biome check`, `pnpm astro check`, `pnpm test` et le build passent sans erreur.
 
 ## À trancher plus tard
 
-- **URL Zaq stable** (prod et preview) : l'URL ngrok est temporaire, et son hôte est autorisé dans la CSP (risque si ce sous-domaine est réattribué).
+- **URL Zaq stable** (prod et staging) : l'URL ngrok est temporaire, et son hôte est autorisé dans la CSP (risque si ce sous-domaine est réattribué).
 - Valeurs réelles de `ZAQ_ISSUER` / `ZAQ_AUDIENCE`.
-- **Protection de l'endpoint** : limitation de débit (Vercel firewall ou en code) et plafond côté Zaq ; sans cela, n'importe quel script peut créer des utilisateurs et consommer du budget.
+- **Protection de l'endpoint** : limitation de débit (Traefik, Caddy ou en code) et plafond côté Zaq ; sans cela, n'importe quel script peut créer des utilisateurs et consommer du budget.
 - Propriété des conversations côté Zaq (voir « Points d'attention »).
 - Taille et position de l'iframe pilotables ? Personnalisation du style du widget (couleurs, polices) ?
 - Confiance accordée au script tiers Zaq et analyse **RGPD/ePrivacy** : consentement, durée de vie des cookies, mentions légales, politique de confidentialité (avec la personne en charge du juridique).
 - Durée de vie définitive des cookies, nom de la variable `PUBLIC_USER_ID_COOKIE_MAX_AGE` (elle couvre aussi `conversationId`).
 - Vérifier si le widget lui-même écrit dans le stockage de notre origine.
-- Vérifier la CSP sur une preview (`img-src`, `style-src`, `font-src`).
+- Vérifier la CSP sur le staging (`img-src`, `style-src`, `font-src`).
 - Lien « Soutenir », « En savoir plus » et destination du clic sur le logo ChatVote.
 - Contenu final du header, logo dans le footer, pages légales.
-- Nom du repo et organisation Vercel ; domaine cible du site.
 - Audit de sécurité interne : `SECURITY-AUDIT.md` (local, gitignoré).
-- **PV augmentés** : clé d'écriture limitée pour l'équipe (IAM, droit `ObjectStorageObjectsWrite`) et envoi en ligne de commande ; `PV_BASE_URL` sur Vercel (preview et prod). Publication des PV au statut `relu par agent` ou seulement après `relu par une personne` ? Qui lance `pnpm pv:index` avant l'envoi ?
+- **PV augmentés** : clé d'écriture limitée pour l'équipe (IAM, droit `ObjectStorageObjectsWrite`) et envoi en ligne de commande. Publication des PV au statut `relu par agent` ou seulement après `relu par une personne` ? Qui lance `pnpm pv:index` avant l'envoi ?

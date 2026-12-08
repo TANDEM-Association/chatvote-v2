@@ -9,7 +9,7 @@
  */
 
 /* Manrope : le chemin est relatif à CETTE feuille, donc servi par notre domaine.
-   Le chargement depuis l'iframe exige un en-tête CORS sur /fonts/* (voir vercel.json)
+   Le chargement depuis l'iframe exige un en-tête CORS sur /fonts/* (voir deploy/base/Caddyfile)
    et que le font-src de la CSP du widget autorise notre domaine. */
 @font-face {
   font-family: "Manrope";
