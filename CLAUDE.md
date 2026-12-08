@@ -84,7 +84,7 @@ Le widget tourne sur une adresse publique (ngrok) et son iframe charge `/zaq-wid
 
 ### Secrets et variables d'environnement
 
-Variables **serveur** (jamais de préfixe `PUBLIC_`, jamais dans le code ni dans Git) : `ZAQ_SIGNING_KEY` (fournie par Zaq), `ZAQ_ISSUER`, `ZAQ_AUDIENCE`. Elles vont dans `.env` (gitignoré) en local et dans le secret Kubernetes `web-env` (lu par le pod) en production. `ZAQ_ISSUER` / `ZAQ_AUDIENCE` valent pour l'instant les **valeurs d'exemple du guide Zaq** (`test-widget` / `zaq-web-widget`) : à confirmer.
+Variables **serveur** (jamais de préfixe `PUBLIC_`, jamais dans le code ni dans Git) : `ZAQ_SIGNING_KEY` (fournie par Zaq), `ZAQ_ISSUER`, `ZAQ_AUDIENCE`. Elles vont dans `.env` (gitignoré) en local et dans le secret Kubernetes `web-env` (lu par le pod) en production. `ZAQ_ISSUER` / `ZAQ_AUDIENCE` sont les valeurs fournies par Zaq (`identity_issuer` / `identity_audience`).
 
 `.env.example` (référence) :
 
@@ -169,7 +169,7 @@ Synthèses des procès-verbaux de conseils municipaux, produites hors du site pa
 
 ## Contraintes de confidentialité
 
-- Pas d'analytics tiers (la mesure d'audience est Matomo, auto-hébergé), pas de Google Fonts, pas de CDN. **Exception actée : le script du widget Zaq** (hébergé et exploité par Tandem, mais d'une autre origine : il s'exécute dans notre page avec accès à son DOM et à ses cookies non-HttpOnly). La confiance accordée à Zaq est à valider (voir « À trancher »).
+- Pas d'analytics tiers (la mesure d'audience est Matomo, auto-hébergé), pas de Google Fonts, pas de CDN. **Exception actée : le script du widget Zaq** (hébergé et exploité par Tandem, mais d'une autre origine : il s'exécute dans notre page avec accès à son DOM et à ses cookies non-HttpOnly).
 - **Deux cookies first-party** : `userID` (HttpOnly, posé par le serveur) et `conversationId` (posé par le navigateur). Seul autre cookie possible : `mtm_consent_removed` (Matomo), uniquement si le visiteur s'oppose à la mesure d'audience. Aucun `localStorage`/`sessionStorage` dans notre page (le widget pourrait en utiliser dans sa propre origine : à vérifier).
 - **Le widget pose aussi son propre cookie** `_zaq_key` (origine Zaq, `Secure`, `HttpOnly`, `SameSite=None`), donc un cookie tiers dans notre iframe : à faire expliquer par Zaq et à intégrer à l'analyse RGPD (constaté à la lecture de la réponse de `/widget/13`).
 - Le `userID` est un UUID aléatoire : il ne contient **aucune donnée personnelle** et n'est jamais dérivé d'informations sur l'utilisateur (IP, user-agent, etc.). Lié à un historique de conversation, il reste une donnée **pseudonyme** au sens du RGPD.
@@ -355,10 +355,8 @@ Logo ChatVote en grand (taille relative à la hauteur de l'écran) et texte d'in
 
 ## Points d'attention (côté Zaq, hors périmètre de ce repo)
 
-- Ajouter nos origines (localhost, staging, domaine final) aux origines autorisées du widget.
-- Le guide indique que Zaq vérifie que la conversation appartient au `user_id` (le cookie `conversationId` est modifiable par le visiteur) : à confirmer avec Zaq.
-- Demander une **limitation de débit** par widget (notre endpoint est ouvert, voir « À trancher »).
-- Obtenir les **valeurs réelles de `iss` et `aud`**, une **URL stable** (prod et staging) et la liste des paramètres de personnalisation du widget (couleurs, polices, taille de l'iframe).
+- Nos origines (localhost, staging, domaine final) doivent figurer dans les origines autorisées du widget : à mettre à jour si un domaine change.
+- Zaq vérifie que la conversation appartient au `user_id` (le cookie `conversationId` est modifiable par le visiteur).
 - SEO : le contenu du widget n'est pas attribué à notre page (voir « Référencement »). Piste : rendre les PV augmentés indexables (une page par séance), à valider.
 
 ## Conventions de code
@@ -396,12 +394,7 @@ Logo ChatVote en grand (taille relative à la hauteur de l'écran) et texte d'in
 
 ## À trancher plus tard
 
-- **URL Zaq stable** (prod et staging) : l'URL ngrok est temporaire, et son hôte est autorisé dans la CSP (risque si ce sous-domaine est réattribué).
-- Valeurs réelles de `ZAQ_ISSUER` / `ZAQ_AUDIENCE`.
-- **Protection de l'endpoint** : limitation de débit (Traefik, Caddy ou en code) et plafond côté Zaq ; sans cela, n'importe quel script peut créer des utilisateurs et consommer du budget.
-- Propriété des conversations côté Zaq (voir « Points d'attention »).
 - Taille et position de l'iframe pilotables ? Personnalisation du style du widget (couleurs, polices) ?
-- Confiance accordée au script tiers Zaq et analyse **RGPD/ePrivacy** : consentement, durée de vie des cookies, mentions légales, politique de confidentialité (avec la personne en charge du juridique).
 - Durée de vie définitive des cookies, nom de la variable `PUBLIC_USER_ID_COOKIE_MAX_AGE` (elle couvre aussi `conversationId`).
 - Vérifier si le widget lui-même écrit dans le stockage de notre origine.
 - Vérifier la CSP sur le staging (`img-src`, `style-src`, `font-src`).
