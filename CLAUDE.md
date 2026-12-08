@@ -267,7 +267,6 @@ src/styles/
 data/communes/                 snapshot geo.api.gouv.fr (sha256 vérifié)
 docs/
   zaq-styling-guideline.md     propriétés --zaq-widget-* (fourni par Zaq)
-  migration-scaleway-caddy.md  notes de migration vers Scaleway / Caddy
 public/
   fonts/                       Manrope .woff2 + licence OFL
   zaq-widget.css               thème du widget (propriétés --zaq-widget-*), servi tel quel, URL stable

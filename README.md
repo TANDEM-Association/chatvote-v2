@@ -85,7 +85,7 @@ data/communes/     snapshot geo.api.gouv.fr
 public/            polices Manrope, logos, favicon, zaq-widget.css
 deploy/           Caddyfile (CSP, en-têtes), manifestes Kubernetes (kustomize)
 Dockerfile         image du site (Node 24)
-docs/              guide de style du widget, notes de migration Scaleway / Caddy
+docs/              guide de style du widget
 ```
 
 ## Développement local avec le widget (ngrok)
@@ -105,5 +105,4 @@ Si le widget Zaq est exposé via ngrok, deux protections bloquent le chargement 
 
 - [`CLAUDE.md`](CLAUDE.md) : décisions actées, conventions, critères de recette et points à trancher
 - [`docs/zaq-styling-guideline.md`](docs/zaq-styling-guideline.md) : propriétés de style du widget (`--zaq-widget-*`), fourni par Zaq
-- [`docs/migration-scaleway-caddy.md`](docs/migration-scaleway-caddy.md) : notes de migration vers Scaleway (en-têtes par Caddy)
 - [`data/communes/README.md`](data/communes/README.md) : origine et mise à jour du snapshot des communes
