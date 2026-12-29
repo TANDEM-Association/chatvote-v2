@@ -21,16 +21,21 @@ export type CommuneStatus =
 
 /** Codes INSEE des communes dont le statut n'est pas `unfunded`. */
 export const COMMUNE_STATUSES: Readonly<Record<string, CommuneStatus>> = {
+  // Ouvertes
   "63396": "available", // Saint-Saturnin (Puy-de-Dôme)
-
-  // Financées (250 € payés), en cours d'ajout
-  "71309": "funded", // Montcenis (Saône-et-Loire)
-  "85163": "funded", // Noirmoutier-en-l'Île (Vendée)
-  "22353": "funded", // Trégastel (Côtes-d'Armor)
+  "17051": "available", // Le Bois-Plage-en-Ré (Charente-Maritime)
+  "43051": "available", // Le Chambon-sur-Lignon (Haute-Loire)
+  "17286": "available", // Les Portes-en-Ré (Charente-Maritime)
+  "71309": "available", // Montcenis (Saône-et-Loire)
+  "85156": "available", // Moutiers-les-Mauxfaits (Vendée)
+  "85163": "available", // Noirmoutier-en-l'Île (Vendée)
+  "33334": "available", // Portets (Gironde)
+  "17369": "available", // Saint-Martin-de-Ré (Charente-Maritime)
+  "85277": "available", // Saint-Vincent-sur-Graon (Vendée)
+  "22353": "available", // Trégastel (Côtes-d'Armor)
 
   // Validées, financement en cours
   "58140": "partially-funded", // Larochemillay (Nièvre)
-  "85277": "partially-funded", // Saint-Vincent-sur-Graon (Vendée)
   "83126": "partially-funded", // La Seyne-sur-Mer (Var)
   "27681": "partially-funded", // Vernon (Eure)
   "83009": "partially-funded", // Bandol (Var)
